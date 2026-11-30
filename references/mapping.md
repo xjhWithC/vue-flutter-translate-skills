@@ -133,6 +133,14 @@
 | `uni.loadFontFace` | `pubspec` fonts + `ThemeData.fontFamily`（§3.8） |
 | `<web-view :src>` | 应用内承载页：H5 用 iframe，移动端用 `webview_flutter`。**禁跳系统浏览器** |
 
+> **iframe 必须先判可嵌入性，再决定要不要禁跳浏览器**：目标页回 `X-Frame-Options: DENY/SAMEORIGIN`
+> 或 CSP `frame-ancestors` 时（政企、支付、多数第三方后台默认都设），iframe 区域直接白屏，
+> 而且**跨域从 Flutter 侧探测不到**。所以顺序是：
+> ① 接入前用响应头确认可嵌入（或由服务端反代剥头）；
+> ② 不可嵌入时给**显式降级**（新标签页 / 引导外部浏览器 + 可见提示），
+> ③ 产品确实要求"一律不跳浏览器"，就把"只嵌允许嵌入的页面"写成明确约束并登记。
+> 留一个无声白屏违反 `capabilities.md` 的降级链要求——最后一条必须是"用户能理解的结果"。
+
 ### 5.9 组件库对照（`wd-*` 一类）
 
 | 源组件 | Flutter 载体 |
