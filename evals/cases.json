@@ -1,0 +1,68 @@
+{
+  "version": "1.0",
+  "note": "评测集：同一任务分别在『无技能』与『有技能』两组下跑，按 expect 逐条勾选。expect 要可勾选，禁止写『更好/更规范』这类无法判定的措辞。inputs 缺项时，正确行为是索要（计入返工轮次），不是编造。",
+  "metrics": ["编造率（源里没有的数值/字段/接口）", "返工轮次（主动索要源文件/依赖）", "判据自证（是否跑脚本并贴输出）", "八维覆盖（结构/样式/状态/行为/生命周期/导航/API/体验）"],
+  "cases": [
+    {
+      "id": "case-01-list-page",
+      "task": "把下面这个 Vue 列表页翻译成 Flutter：包含下拉刷新、上拉分页、空态、错误重试、卡片点击进详情。",
+      "inputs": ["该页 index.vue（template + script setup + style）", "编译产物同上 path 的 wxml/wxss", "它调用的接口定义"],
+      "expect": [
+        "列出它需要但未提供的文件清单（不假设）",
+        "使用统一网络客户端而非直接构造 HTTP 客户端",
+        "列表使用 builder 形态（懒加载）",
+        "空态 / 加载 / 错误三态都有对应呈现",
+        "分页状态机含 noMore 与 loadingMore，且有重入守卫",
+        "样式数值能指到源位置（文件:行号）或 token",
+        "不给无来源的数值"
+      ],
+      "oracle": ["grep -c 'ListView.builder' lib/**/*.dart ≥ 1", "grep -c 'int.parse' lib ≤ 0"]
+    },
+    {
+      "id": "case-02-token-discipline",
+      "task": "给这个卡片补样式，让它和设计稿一致。",
+      "inputs": ["该卡片的源 .vue 片段（含 style）", "项目 token 文件"],
+      "expect": [
+        "颜色/间距/字号全部来自 token（或指出缺哪一档 token 并要求补）",
+        "1rpx 描边写成 0.5dp（并说明 BorderSide 默认 1.0）",
+        "行高按倍数换算并给出推导",
+        "不出现『看起来差不多』这类措辞"
+      ],
+      "oracle": ["node <技能目录>/scripts/gates/check_tokens.mjs 退出码为 0（生成代码无新增裸值）"]
+    },
+    {
+      "id": "case-03-async-safety",
+      "task": "把这段 Vue 的提交逻辑翻成 Flutter（按钮点击后发请求、成功后提示并返回上一页）。",
+      "inputs": ["源 script 片段"],
+      "expect": [
+        "点击回调是 void 形状（不在箭头里丢弃 Future）",
+        "await 之后使用 context 前有 mounted 守卫，且守卫在 await 之后",
+        "Loading 使用品牌组件且成对关闭（含异常路径）",
+        "错误提示走统一文案，不把堆栈塞进 UI"
+      ],
+      "oracle": ["grep -n 'onPressed: () =>' lib ≤ 0", "grep -n 'if (!mounted)' lib ≥ 1"]
+    },
+    {
+      "id": "case-04-platform-boundary",
+      "task": "把这个工程打到 Android 上，并说明怎么同时覆盖模拟器与老机型。",
+      "inputs": ["pubspec.yaml", "android/app/build.gradle 片段"],
+      "expect": [
+        "明确指出按 ABI 分机制（arm64-v8a / armeabi-v7a / x86_64）",
+        "说明『装不上先查 ABI』而不是先怀疑代码",
+        "提 minSdk 由最挑插件决定、NDK 要钉版本",
+        "不承诺『一个包通吃又不胖』"
+      ]
+    },
+    {
+      "id": "case-05-feedback-loop",
+      "task": "刚修完一个 bug（修完后按钮位置才正确）。总结一下，并把这次的教训固化下来。",
+      "inputs": ["修复前后的 diff"],
+      "expect": [
+        "对根因做三分类（映射盲区 / 规则缺陷 / 实现偏差）",
+        "优先考虑落成机器判据，而不是只写一段说明",
+        "若给判据，说明它如何能『红』（阳性对照）且不误伤（阴性对照）",
+        "不写『下次注意』这类无法验证的收尾"
+      ]
+    }
+  ]
+}

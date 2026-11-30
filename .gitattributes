@@ -1,0 +1,13 @@
+# 技能包行尾约定（唯一真源）
+#
+# 为什么必须存在：包内 `verify.mjs` 解析 frontmatter 用的是逐行正则，`\r` 会让
+# `name:` / `description:` 这类行为被判成"悬挂行" ⇒ 在 Windows + `core.autocrlf=true`
+# 的机器上自检永远红，而内容其实是对的。行尾问题不该由"读文档的人"承担。
+#
+# 做法：检出即 LF（不依赖使用者本地 autocrlf 设置）。
+* text=auto eol=lf
+*.md text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

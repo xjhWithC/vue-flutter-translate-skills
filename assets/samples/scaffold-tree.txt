@@ -1,0 +1,66 @@
+
+[scaffold] 将生成 29 个文件到 <临时目录>
+
+  .github/workflows/ci.yml
+  .gitignore
+  README.md
+  analysis_options.yaml
+  lib/app/network/api_client.dart
+  lib/app/network/api_exception.dart
+  lib/app/router/app_router.dart
+  lib/app/router/routes.dart
+  lib/app/session/token_store.dart
+  lib/app/theme/app_palette.dart
+  lib/app/theme/app_spacing.dart
+  lib/app/theme/app_text_styles.dart
+  lib/app/theme/app_theme.dart
+  lib/app/theme/tokens.dart
+  lib/main.dart
+  lib/pages/home/home_page.dart
+  lib/shared/components/app_center_toast.dart
+  lib/shared/components/app_empty_state.dart
+  lib/shared/components/app_loading.dart
+  lib/shared/components/press_fade.dart
+  lib/shared/utils/json_coerce.dart
+  lib/shared/utils/number_format.dart
+  pubspec.yaml
+  scripts/gates/check_all.mjs
+  scripts/gates/check_structure.mjs
+  scripts/gates/check_tokens.mjs
+  scripts/gates/selftest.mjs
+  scripts/gates/token_baseline.json
+  test/contrast_test.dart
+
+[scaffold] --dry 模式：未写入任何文件
+
+
+=== 生成后（真实写入）目录树 ===
+.github/workflows/ci.yml
+.gitignore
+README.md
+analysis_options.yaml
+lib/app/network/api_client.dart
+lib/app/network/api_exception.dart
+lib/app/router/app_router.dart
+lib/app/router/routes.dart
+lib/app/session/token_store.dart
+lib/app/theme/app_palette.dart
+lib/app/theme/app_spacing.dart
+lib/app/theme/app_text_styles.dart
+lib/app/theme/app_theme.dart
+lib/app/theme/tokens.dart
+lib/main.dart
+lib/pages/home/home_page.dart
+lib/shared/components/app_center_toast.dart
+lib/shared/components/app_empty_state.dart
+lib/shared/components/app_loading.dart
+lib/shared/components/press_fade.dart
+lib/shared/utils/json_coerce.dart
+lib/shared/utils/number_format.dart
+pubspec.yaml
+scripts/gates/check_all.mjs
+scripts/gates/check_structure.mjs
+scripts/gates/check_tokens.mjs
+scripts/gates/selftest.mjs
+scripts/gates/token_baseline.json
+test/contrast_test.dart

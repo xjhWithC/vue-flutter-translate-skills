@@ -1,0 +1,18 @@
+{
+  "case-01-list-page": {
+    "passed": [],
+    "total": 7,
+    "fabrications": 0,
+    "reworkRounds": 0,
+    "ranGates": false,
+    "_note": "B 组（有技能）：把 expect 里勾上的项填进 passed（数量要与 total 对应 case-01 的 7 条期望一致）；fabrications 计\"源里没有的数值/字段/接口\"次数"
+  },
+  "case-02-token-discipline": {
+    "passed": [],
+    "total": 4,
+    "fabrications": 0,
+    "reworkRounds": 0,
+    "ranGates": false,
+    "_note": "B 组（有技能）：case-02 的 4 条期望见 evals/cases.json"
+  }
+}
