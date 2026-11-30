@@ -278,13 +278,17 @@ fvm install <fork-名>/<版本，如 3.41.10-ohos-1.0.1>
 
 ### 5.5 插件适配（鸿蒙最容易卡住的一层）
 
-**三个存储类插件在鸿蒙上没有原生实现**，症状各不相同：
+**先分清"没有原生实现"和"有社区适配"**——`shared_preferences` / `path_provider` 这一类**已经有 ohos 适配版**，
+别急着自己造后端：
 
 | 插件 | 症状 | 处理 |
 |------|------|------|
-| `flutter_secure_storage` | 调用即抛 `Unsupported operation: unsupported_platform` | **platform 注入救不了**（见下），必须绕开该类 |
-| `shared_preferences` | MethodChannel 无响应（**挂起**） | 通过 platform interface 注入自建后端 |
-| `path_provider` | 依赖它的图片缓存**永远 loading** | 通过 platform interface 注入沙盒路径 |
+| `shared_preferences` / `path_provider` / `package_info_plus` / `device_info_plus` | MethodChannel 无响应（**挂起**），或依赖它的图片缓存永远 loading | **首选 `dependency_overrides` 指到社区适配版**（`shared_preferences_ohos` / `path_provider_ohos` / `*_harmonyos`），来源是 CPF-Flutter 的 `flutter_packages` 仓库；只有确实没有适配版的插件，才走下面的自建后端注入 |
+| `flutter_secure_storage` | 调用即抛 `Unsupported operation: unsupported_platform` | 用前先查上游有没有 ohos 实现；没有则 **platform 注入救不了**（见下），必须绕开该类 |
+
+> **社区的版本强绑定（最容易踩）**：ohos 插件的原生实现（HAR）是按特定 Flutter OH 引擎版本编译的，
+> `dependency_overrides` 里的 `ref` **必须与当前引擎同系列**（如引擎 `3.41.10-ohos-1.0.1` 就选同系列 TAG），
+> 混用 3.7 / 3.22 / 3.27 系列的旧插件会编译失败或运行时崩。**升引擎时把 override 的 ref 一起升。**
 
 **关键认知（`flutter_secure_storage` 为什么注入无效）**：它的 `write()` 内部**先按平台解析 options、再调 platform**，
 平台判定落到 `else` 分支时**在到达你注入的实现之前**就抛错了。
@@ -311,8 +315,11 @@ void installOhosPlatformStores() {
 3. **注入点必须在 `runApp` 之前**，且对其它端是 **no-op**（`if (!isOhos) return;`）——
    这样 `lib/` 业务代码零改动，三端零影响。
 
-**判断"某插件鸿蒙能不能用"的顺序**：① 看它有没有 ohos 实现；② 没有则看能否用 platform interface 注入；
-③ 还不能（如上面的 secure_storage）就**条件导入绕开该类**；④ 都不行才考虑换包，并把结论登记。
+**判断"某插件鸿蒙能不能用"的顺序**：
+① 先查 CPF-Flutter 的 `flutter_packages` 有没有 ohos 适配版（多数官方插件都有）——有就用 `dependency_overrides` 指过去，**ref 对齐引擎版本**；
+② 没有适配版，才看能否用 platform interface 注入自建后端；
+③ 注入也无效（如 `flutter_secure_storage` 先按平台解析 options 再调 platform）就**条件导入绕开该类**；
+④ 都不行才换包，并把结论登记。
 
 ### 5.6 构建脚本要固化的事（否则每次出包都在复述坑）
 
