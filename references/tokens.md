@@ -98,17 +98,23 @@ Flutter 的 `boxShadow` 绘制在背景**之下**，半透明背景会让阴影�
 - 正文 ≥ **4.5:1**；
 - 大字号（≥24sp，或 ≥18.66sp 且 `w600` 以上）与图标 / 边框 ≥ **3:1**。
 
-Dart 侧不需要新依赖，`Color.computeLuminance()` 就是相对亮度：
+Dart 侧不需要新依赖，`Color.computeLuminance()` 就是相对亮度——**但它忽略 alpha**，
+所以必须先 `Color.alphaBlend(fg, bg)` 把前景合成到背景上再算：
 
 ```dart
 double contrastRatio(Color fg, Color bg) {
-  final double a = fg.computeLuminance();
+  final Color solid = Color.alphaBlend(fg, bg); // ← 少了这行就是假绿
+  final double a = solid.computeLuminance();
   final double b = bg.computeLuminance();
   final double hi = a > b ? a : b;
   final double lo = a > b ? b : a;
   return (hi + 0.05) / (lo + 0.05);
 }
 ```
+
+> 反例：`0x80000000` 压在 `#FFFFFF` 上，不合成会算成 **21:1**（过 AA），
+> 实际合成后约 **3.95:1**（不过）。半透明次要文字正是最容易被这条漏掉的场景。
+> 前提是 `bg` 不透明；`bg` 自己有 alpha 时要逐层合成到最终底色。
 
 **判据**：把"每对（前景槽位 × 背景槽位）"列成用例跑 `flutter test`（脚手架生成的 `test/contrast_test.dart` 就是骨架），
 换品牌色时立刻知道"哪里变糊了"，而不是上线后被投诉。

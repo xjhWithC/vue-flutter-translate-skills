@@ -1772,12 +1772,29 @@ void main() {
         expect(_ratio(p.warning, p.bgPage), greaterThanOrEqualTo(ui));
         expect(_ratio(p.focusRing, p.bgPage), greaterThanOrEqualTo(ui));
       });
+
+      // 阳性对照：半透明必须真的被算进去。
+      // 旧实现直接拿带 α 的 fg 算（computeLuminance 忽略 alpha），
+      // 会让这条断言算出的比值与不透明时**完全相等**，从而失败。
+      test('$tag 半透明前景按合成后色值判定（防假绿）', () {
+        final Color half = p.textPrimary.withValues(alpha: 0.5);
+        expect(
+          _ratio(half, p.bgPage),
+          lessThan(_ratio(p.textPrimary, p.bgPage) - 0.5),
+          reason: '半透明前景必须先 alphaBlend 到 bg 上再算对比度',
+        );
+      });
     }
   }
 }
 
 double _ratio(Color fg, Color bg) {
-  final double a = fg.computeLuminance();
+  // 关键是这一行：computeLuminance() **完全忽略 alpha**。
+  // 直接拿 0x80000000 压白底会算出 21:1（实际合成后约 3.95:1），门禁给的是假绿。
+  // 所以先把前景按 alpha 合成到背景上，再取亮度。
+  // 前提：bg 必须是不透明底色；bg 自己有 alpha 时，要一路合成到最终底色再传进来。
+  final Color solid = Color.alphaBlend(fg, bg);
+  final double a = solid.computeLuminance();
   final double b = bg.computeLuminance();
   final double hi = a > b ? a : b;
   final double lo = a > b ? b : a;
