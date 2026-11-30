@@ -1084,7 +1084,7 @@ class ApiClient {
       receiveTimeout: const Duration(seconds: 15),
       headers: const {'Content-Type': 'application/json'},
     ));
-    _dio.interceptors.add(_AuthInterceptor(tokens));
+    _dio.interceptors.add(_AuthInterceptor(tokens, _dio));
     if (kDebugMode) {
       _dio.interceptors
           .add(LogInterceptor(requestBody: true, responseBody: true));
@@ -1144,10 +1144,22 @@ class ApiClient {
 }
 
 class _AuthInterceptor extends QueuedInterceptor {
-  _AuthInterceptor(this._tokens);
+  _AuthInterceptor(this._tokens, this._dio);
 
   final TokenProvider _tokens;
+
+  /// 重放必须走同一个 Dio 实例：裸 new Dio() 不过拦截器，也拿不到续期后的 token。
+  final Dio _dio;
   static const _kRetried = 'auth_retried';
+
+  Future<Response<dynamic>> _replay(RequestOptions options) {
+    options.extra[_kRetried] = true;
+    final token = _tokens.accessToken;
+    if (token != null && token.isNotEmpty) {
+      options.headers['Authorization'] = 'Bearer $token';
+    }
+    return _dio.fetch<dynamic>(options);
+  }
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
@@ -1168,9 +1180,8 @@ class _AuthInterceptor extends QueuedInterceptor {
     final data = res.data;
     final biz401 = data is Map && data['code'] == 401;
     if (biz401 && res.requestOptions.extra[_kRetried] != true) {
-      res.requestOptions.extra[_kRetried] = true;
       await _tokens.refresh();
-      handler.resolve(await Dio().fetch<dynamic>(res.requestOptions));
+      handler.resolve(await _replay(res.requestOptions));
       return;
     }
     handler.next(res);
@@ -1181,9 +1192,8 @@ class _AuthInterceptor extends QueuedInterceptor {
       DioException err, ErrorInterceptorHandler handler) async {
     if (err.response?.statusCode == 401 &&
         err.requestOptions.extra[_kRetried] != true) {
-      err.requestOptions.extra[_kRetried] = true;
       await _tokens.refresh();
-      handler.resolve(await Dio().fetch<dynamic>(err.requestOptions));
+      handler.resolve(await _replay(err.requestOptions));
       return;
     }
     if (err.response?.statusCode == 401) await _tokens.onAuthExpired();
@@ -1729,7 +1739,7 @@ put(
   `
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:my_app/app/theme/app_palette.dart';
+import 'package:${NAME}/app/theme/app_palette.dart';
 
 // 文件职责：对比度判据（WCAG：正文 ≥4.5:1，大字号 / 图标 / 焦点环 ≥3:1）
 // 为什么放进 flutter test：它不是"文档里的建议"，换品牌色时必须能红。
@@ -1988,7 +1998,7 @@ let failed = 0;
 for (const [label, cmd, args] of steps) {
   const t = Date.now();
   try {
-    execFileSync(cmd, args, { stdio: 'inherit' });
+    execFileSync(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32' });
     console.log(\`[PASS] \${label}（\${((Date.now() - t) / 1000).toFixed(1)}s）\`);
   } catch (e) {
     console.error(\`[FAIL] \${label} EC=\${e.status ?? 1}\`);

@@ -81,7 +81,7 @@
 | `display:flex` | `Row` / `Column` / `Flex` | — |
 | `justify-content: space-between` | `MainAxisAlignment.spaceBetween` | — |
 | `align-items: center` | `CrossAxisAlignment.center` | — |
-| `gap: N` | **`SizedBox` 间隔** | 3.27 无通用 `gap` 参数 |
+| `gap: N` | **`spacing: N`（≥3.27）**，更早版本用 `SizedBox`/`Gap` | Flutter 没有 `gap` 这个参数名；3.27 起 `Row`/`Column`/`Flex` 提供 `spacing` |
 | `display:grid` + `gap` | `Wrap` / `Column` + 精确间隔 | **禁"每侧 g/2 外边距"近似**：grid gap 只在相邻项之间，容器内沿为 0 |
 | `flex-wrap:wrap` + 尾部按钮 | **同一个 `Wrap`** | 给 chip 组套 `Expanded(child: Wrap())` = 凭空加 `flex:1`，尾部被推到行尾 |
 | `background: linear-gradient` | `BoxDecoration(gradient: LinearGradient)` | 见 §3.3(3)(4) |

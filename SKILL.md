@@ -80,10 +80,10 @@ version: 1.8
 
 | 写法 | 事实 |
 |------|------|
-| `Row(gap: 8)` / `spacingBetween` | Flutter 3.27 及更早**没有**通用 `gap` 参数 ⇒ 用 `SizedBox` 间隔 |
+| `gap: 8` / `spacingBetween` | 两个都不是 Flutter API；3.27 起用 `spacing:`，更早用 `SizedBox`/`Gap` |
 | `Colors.transparent` 当"同色相透明" | 它是**透明黑**，渐变中段会掺灰 ⇒ 用 `Color(0x00RRGGBB)` |
 | `ref.mounted` | 只在较新 Riverpod 存在；以工程解析版本为准，否则用 `mounted` / `context.mounted` |
-| `ThemeExtension` | 推荐方向，但已有静态 token 类时贸然迁移会制造巨大 diff ⇒ 登记为演进项 |
+| `ThemeExtension` | 贸然迁移 diff 巨大 ⇒ 登记为演进项 |
 | `pumpAndSettle()` | 遇无限动画**永久挂起** ⇒ 用 `pump()` / `pump(duration)` |
 
 ## 可执行工具层
