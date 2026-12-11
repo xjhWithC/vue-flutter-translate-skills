@@ -1,4 +1,4 @@
-﻿
+
 环境体检 · win32/x64 · 10.0.26200
 目标端：h5 / android / ios / ohos
 
@@ -8,7 +8,7 @@
                    版本 2.53.0 ｜ git version 2.53.0.windows.1
 ❌ fvm            FVM（Flutter 版本管理，官方端与鸿蒙 fork 靠它隔离）
                    'fvm' is not recognized as an internal or external command,
-                   → 可自动安装：node <技能目录>/tools/env/install.mjs --component fvm --apply
+                   → 可自动安装：node <技能目录>/scripts/env/install.mjs --component fvm --apply
 ✅ flutter        Flutter 官方 SDK（H5 / Android / iOS 三端）
                    版本 3.27.4 ｜ （未通过 fvm，走的是 PATH 上的 flutter） ｜ Flutter 3.27.4 • channel stable • https://github.com/flutter/flutter.git
 ✅ dart           Dart（随 Flutter 附带）
@@ -27,7 +27,7 @@
                    → 需人工：从 HarmonyOS 官网下载安装 DevEco Studio（需账号）；SDK Manager 里装 **Release 档** SDK（Beta 档编出的包会被商店驳回）；把 <DevEco>/sdk 路径记下来
 ❌ ohos-fork      鸿蒙 Flutter fork（CPF 社区版，**非官方 SDK**）
                    'fvm' is not recognized as an internal or external command,
-                   → 可自动安装：node <技能目录>/tools/env/install.mjs --component ohos-fork --apply
+                   → 可自动安装：node <技能目录>/scripts/env/install.mjs --component ohos-fork --apply
 
 ── 端就绪度 ──
 ❌ h5       ok=4 warn=0 fail=1
